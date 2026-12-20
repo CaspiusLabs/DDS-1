@@ -46,7 +46,8 @@ API on an STM32H743, so FM-1 applications and the open engines from
 | Back panel | POWER, DC IN 9-12 V (2 A min), USB device, USB host, MIDI IN/OUT, AUDIO OUT L/MONO and R, PHONES, microSD | |
 | Bluetooth | none | BLE MIDI and audio |
 
-The pinout is in [docs/pinout.md](docs/pinout.md).
+The pinout is in [docs/pinout.md](docs/pinout.md) and the wiring schematic in
+[docs/schematic](docs/schematic/README.md) ([SVG](docs/schematic/dds1-schematic.svg)).
 
 ## Bill of materials (prototype)
 
