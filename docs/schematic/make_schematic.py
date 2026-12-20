@@ -189,8 +189,8 @@ box(1550, PY, 290, 66, "microSD (board)", "SDMMC1 PC8-PC12, PD2, detect PD4\npan
 LY = mcu_bottom + 40
 t(40, LY, "Notes", 14, "start", "bold")
 notes = [
-    "Do not use the camera connector or the on-board 0.96\" LCD: their pins are reused here (PA4, PA6, PA8, PC6, PC7, PD3, PE0, PE1, PE4-PE6, PB8, PB9).",
-    "The 74HC595 chain uses GPIO PA5/PA7/PA4 and is separate from SPI1 flash (PB3/PB4/PD7, CS PD6). Verify PA5/PA7 availability on the exact board revision.",
+    "Camera connector (DCMI/DVP) is unused. PA4, PA6 and PA7 are shared with DCMI signals; DDS-1 uses them for 74HC595 LATCH, MASTER ADC and 74HC595 DATA. Do not connect a camera while these functions are assigned.",
+    "The 74HC595 chain uses GPIO PA5/PA7/PA4 and is separate from SPI1 flash (PB3/PB4/PD6/PD7). PA5 is not assigned to an on-board peripheral in the WeAct V1.2 schematic.",
     "Check clocks (SAI1 44.1 kHz, 48 MHz USB), DMA streams and the 5 V path with USB-C connected in CubeMX and on the bench before soldering.",
 ]
 for i, n in enumerate(notes):
