@@ -22,8 +22,9 @@ JieLi AC791N chip, licensed for FM-1 hardware only. DDS-1 implements the same
 API on an STM32H743, so FM-1 applications and the open engines from
 `fm1_open` can be built for DDS-1 from source.
 
-- Same panel layout as the FM-1 (27 keys, 14 buttons, 7 encoders), so FM-1
-  user interfaces work without redesign.
+- A desktop module with no piano keys: notes come from an external MIDI
+  keyboard over DIN or USB host. FM-1 note keys and mode buttons are mapped to
+  MIDI input, the touch screen and the 12 pads.
 - FM-1 screens are 240x240. On the 4" 320x480 display they are shown 1:1 in a
   240x240 window, with the rest of the screen free for DDS-1 views.
 - No Bluetooth: MIDI and audio are wired. The Bluetooth part of the API is
@@ -34,13 +35,16 @@ API on an STM32H743, so FM-1 applications and the open engines from
 | Part | DDS-1 | FM-1 for comparison |
 | --- | --- | --- |
 | MCU | STM32H743VIT6, Cortex-M7, 480 MHz, 1 MB RAM (WeAct board) | JieLi AC791N, 2 cores at 360 MHz, 578 KB RAM |
-| Storage | 2 MB internal flash, 8 MB QSPI flash, 8 MB SPI flash, microSD | 1 MB flash |
+| Storage | 2 MB internal flash, 8 MB QSPI flash, 8 MB SPI flash, microSD, USB storage | 1 MB flash |
 | Display | 4" 320x480 TFT, ST7796 over SPI, capacitive touch over I2C | 240x240 TFT, ST7789 |
-| Audio | PCM5102A DAC over I2S, line and headphone out | external codec |
-| Keys and controls | 27 mechanical keys, 14 lit buttons, 7 encoders, master pot | 27 keys, 14 buttons, 7 encoders, master pot |
-| MIDI | 5-pin DIN in and out, USB MIDI | TRS in, USB MIDI, BLE MIDI |
-| USB | MIDI, audio, firmware update from the browser (planned) | MIDI, audio, update |
-| Power | 18650 cell with charger, or USB-C | built-in battery |
+| Playing | external MIDI keyboard | 27 keys |
+| Left panel | MASTER (pot), SELECT, PRESETS, ALGORITHM (encoders) | 7 encoders and a master pot in total |
+| Top panel | KNOB1 to KNOB4 (encoders), 12 lit pads in a 2x6 grid | 14 buttons |
+| MIDI | 5-pin DIN in and out, USB device, USB host | TRS in, USB MIDI, BLE MIDI |
+| USB | device (USB-C: MIDI, data, firmware update) and host (USB-A: MIDI keyboards, storage) | MIDI, audio, update |
+| Audio | PCM5102A DAC: AUDIO OUT L/MONO and R, PHONES | stereo out |
+| Back panel | POWER, DC IN 9-12 V (2 A min), USB device, USB host, MIDI IN/OUT, AUDIO OUT L/MONO and R, PHONES, microSD | |
+| Bluetooth | none | BLE MIDI and audio |
 
 The pinout is in [docs/pinout.md](docs/pinout.md).
 
@@ -51,16 +55,22 @@ The pinout is in [docs/pinout.md](docs/pinout.md).
 | WeAct STM32H743VIT6 core board | 1 |
 | 4" 320x480 ST7796 SPI display with capacitive touch | 1 |
 | PCM5102A DAC module | 1 |
+| Headphone amplifier module | 1 |
+| 6.35 mm jacks (L/MONO, R, PHONES) | 3 |
 | EC11 rotary encoder with push switch | 7 |
+| 10 kOhm potentiometer (MASTER) | 1 |
+| Knobs | 8 |
+| PB86 push buttons with LED (pads) | 12 |
+| 74HC595 shift register (pad LEDs) | 2 |
+| 1N4148 diodes (switch matrix) | 20 |
 | MIDI IN/OUT/THRU adapter board | 1 |
-| 74HC595 shift register (LEDs) | 6 |
-| 1N4148 diodes (key matrix) | 50 |
-| 10 kOhm potentiometer (master) | 1 |
-| 18650 cell | 1 |
-| Mechanical key switches (Outemu) and keycaps | 27 |
-| PB86 push buttons with LED | 14 |
-| 3.5 mm jacks (PJ392) | 2 |
-| 18650 charger and 5 V boost converter | 1 |
+| USB-A socket (host) with 500 mA polyfuse | 1 |
+| Panel-mount USB-C extension (device) | 1 |
+| Panel-mount microSD extension | 1 |
+| DC jack 5.5/2.1 mm | 1 |
+| Step-down converter 9-12 V to 5 V, 2 A min | 1 |
+| SS34 protection diode | 1 |
+| Power switch | 1 |
 | ST-Link V2 programmer | 1 |
 
 ## Repository layout
