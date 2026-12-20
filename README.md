@@ -1,6 +1,6 @@
 # DDS-1 (Dirty Digital Synth 1)
 
-DDS-1 is an open, low-cost pocket synthesizer built from off-the-shelf modules.
+DDS-1 is an open, low-cost synthesizer built from off-the-shelf modules.
 It is inspired by the M-VAVE FM-1 and aims to run software written for it,
 with more memory, more processing power and a bigger touch screen.
 
@@ -91,6 +91,11 @@ Early planning, December 2026.
 
 ## License
 
-The license will be added later. Code from `fm1_open` stays under its own
-terms (GPLv3 with the FM1 SDK linking exception for the application,
-see its `THIRD_PARTY.md`).
+DDS-1's own code and documentation are released under the [MIT License](LICENSE).
+
+Third-party code keeps its own license. `third_party/fm1_open` is a separate
+project: its application code is GPLv3 with the FM1 SDK linking exception,
+and its components are listed in its `THIRD_PARTY.md`. A firmware build that
+includes GPLv3 code from `fm1_open` must be distributed under GPLv3 as a
+whole. DDS-1 code that should stay MIT-only must not copy or depend on that
+GPLv3 code.
