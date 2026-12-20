@@ -9,6 +9,9 @@ Inspired by the M-VAVE FM-1, it aims to provide FM-1 application compatibility
 with an STM32H743-based platform, expanded storage and a larger touchscreen.
 The project is at the early prototype-planning stage; renders and wiring notes
 are design references, not production-ready hardware documentation.
+DDS-1 is an open-source diy synthesizer, built from off-the-shelf modules.
+It is inspired by the M-VAVE FM-1 and aims to run software written for it.
+FM-1 clone with more memory, more processing power and a bigger touch screen.
 
 DDS-1 is a platform for many synthesis engines, not only FM. It starts with
 the DX7-style FM engine from the official
