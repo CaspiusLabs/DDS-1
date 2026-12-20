@@ -70,8 +70,8 @@ RIGHT = [
         ("ROW1", "PA0"), ("ROW2", "PA1"), ("ROW3", "PA8"), ("ROW4", "PA15"),
         ("COL1", "PB10"), ("COL2", "PB11"), ("COL3", "PC4"), ("COL4", "PC5"),
         ("COL5", "PD14")]),
-    ("Pad LEDs: 2 x 74HC595", "12 LEDs, series resistor each\nSPI1 bus shared with on-board flash", [
-        ("SCK", "PB3"), ("SER (MOSI)", "PD7"), ("RCLK (LATCH)", "PA4")]),
+    ("Pad LEDs: 2 x 74HC595", "12 LEDs, series resistor each\nGPIO bit-banged; separate from SPI1 flash", [
+        ("SCK", "PA5"), ("SER (DATA)", "PA7"), ("RCLK (LATCH)", "PA4")]),
     ("MASTER pot 10 k", "3.3 V / wiper / GND", [("WIPER", "PA6")]),
     ("USB host (USB-A)", "OTG HS, internal FS PHY\nVBUS via load switch + 500 mA polyfuse", [
         ("D-", "PB14"), ("D+", "PB15"), ("VBUS EN", "PD15")]),
@@ -190,7 +190,7 @@ LY = mcu_bottom + 40
 t(40, LY, "Notes", 14, "start", "bold")
 notes = [
     "Do not use the camera connector or the on-board 0.96\" LCD: their pins are reused here (PA4, PA6, PA8, PC6, PC7, PD3, PE0, PE1, PE4-PE6, PB8, PB9).",
-    "PB3/PD7 are shared with the on-board SPI1 flash (CS PD6); the 74HC595 chain has its own latch on PA4.",
+    "The 74HC595 chain uses GPIO PA5/PA7/PA4 and is separate from SPI1 flash (PB3/PB4/PD7, CS PD6). Verify PA5/PA7 availability on the exact board revision.",
     "Check clocks (SAI1 44.1 kHz, 48 MHz USB), DMA streams and the 5 V path with USB-C connected in CubeMX and on the bench before soldering.",
 ]
 for i, n in enumerate(notes):

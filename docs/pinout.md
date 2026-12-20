@@ -3,7 +3,7 @@
 Draft. Check every pin in STM32CubeMX (alternate functions, ADC channels)
 before soldering. Pins used by the WeAct board come from its
 [V12 schematic and HAL examples](https://github.com/WeActStudio/MiniSTM32H7xx).
-The camera connector (DCMI) is not used, so its pins are free.
+The camera connector (DCMI) is not used, so its pins are free. PA5 and PA7 are proposed as free GPIOs for the 74HC595 chain; verify their availability on the exact board revision before soldering.
 
 **Used by the board, do not touch:** QSPI (PB2, PB6, PD11-PD13, PE2),
 SPI1 flash (PB3, PB4, PD7, CS PD6), microSD (PC8-PC12, PD2, card detect PD4),
@@ -42,9 +42,12 @@ LED PE3, button PC13, crystals (PH0, PH1, PC14, PC15).
 | | KNOB4 | PB0, PB1 | |
 | Matrix 4x5 (12 pads, 7 encoder pushes) | rows | PA0, PA1, PA8, PA15 | outputs, 1N4148 per switch |
 | | columns | PB10, PB11, PC4, PC5, PD14 | inputs with pull-up |
-| Pad LEDs (2 x 74HC595) | SCK, MOSI | PB3, PD7 | shared with SPI1 flash |
-| | LATCH | PA4 | |
+| Pad LEDs (2 x 74HC595) | SCK | PA5 | GPIO bit-banged; separate from SPI1 flash |
+| | SER (data) | PA7 | GPIO bit-banged; separate from SPI1 flash |
+| | RCLK (latch) | PA4 | GPIO | |
 | ADC | MASTER pot | PA6 | channel to confirm in CubeMX |
+
+The 74HC595 chain is intentionally bit-banged on PA5/PA7/PA4. Do not route it through SPI1: PB3 and PD7 are used by the on-board SPI1 flash. Confirm GPIO availability and timing in STM32CubeMX before soldering.
 
 Power: DC IN 9-12 V through the SS34 diode and the POWER switch to a 5 V
 step-down converter, which feeds the WeAct board's 5 V pin, the display and
