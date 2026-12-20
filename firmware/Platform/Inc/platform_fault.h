@@ -6,7 +6,8 @@
  *
  *   1. interrupts are disabled and the MPU is switched off;
  *   2. the stacked registers and fault status registers are stored in a
- *      record in .noinit (DTCM), which survives a system reset;
+ *      checksummed record in .noinit (DTCM), which survives a system reset
+ *      (symbol platform_fault_record; protocol in platform_fault_record.h);
  *   3. with a debugger attached, the CPU stops at a breakpoint;
  *   4. platform_fault_signal() is called and never returns. The BSP
  *      implements it by blinking the on-board LED (bsp_board.c).
@@ -20,6 +21,8 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+
+#include "platform_fault_record.h"
 
 typedef enum {
     PLATFORM_FAULT_NONE = 0,
@@ -36,27 +39,18 @@ typedef enum {
     PLATFORM_PANIC_HAL = 1,          /* Error_Handler() */
     PLATFORM_PANIC_CLOCK = 2,        /* clock or supply configuration failed */
     PLATFORM_PANIC_ASSERT = 3,       /* DDS1_ASSERT or HAL assert_param */
-    PLATFORM_PANIC_CACHE_ALIGN = 4,  /* invalidate of a non-aligned range */
+    PLATFORM_PANIC_CACHE_ARGS = 4,   /* invalid cache maintenance range (misaligned invalidate, overflow) */
     PLATFORM_PANIC_UNEXPECTED_IRQ = 5,
 } platform_panic_t;
 
-#define PLATFORM_FAULT_MAGIC 0xFA017DD5u
-
-typedef struct {
-    uint32_t magic;       /* PLATFORM_FAULT_MAGIC when the record is valid */
-    uint32_t type;        /* platform_fault_type_t */
-    uint32_t panic_code;  /* platform_panic_t, for PLATFORM_FAULT_PANIC */
-    uint32_t info;        /* panic: caller address or source line */
-    uint32_t r0, r1, r2, r3, r12, lr, pc, xpsr; /* stacked frame, 0 if unavailable */
-    uint32_t exc_return;
-    uint32_t cfsr, hfsr, mmfar, bfar, afsr;
-} platform_fault_record_t;
-
-/* Fault record from before the last reset, or NULL if there was none.
- * Must be called before platform_fault_clear(). */
+/* Copy of the fault record found at boot (captured by platform_fault_init()),
+ * or NULL if there was none or it has been cleared. */
 const platform_fault_record_t *platform_fault_previous(void);
 
-/* Invalidate the stored record (call once it has been reported). */
+/* Call after the previous fault has been reported: invalidates the
+ * persistent record so that it is not reported again after the next reset,
+ * and drops the copy. Until this is called, the persistent record stays
+ * valid across further resets. */
 void platform_fault_clear(void);
 
 /* Enable the configurable fault exceptions and divide-by-zero trapping. */

@@ -88,6 +88,7 @@ add_executable(dds1_firmware
   Platform/Src/platform_cache.c
   Platform/Src/platform_clock.c
   Platform/Src/platform_fault.c
+  Platform/Src/platform_fault_record.c
   Platform/Src/platform_memmap.c
   Platform/Src/platform_memory.c
   Platform/Src/platform_selftest.c

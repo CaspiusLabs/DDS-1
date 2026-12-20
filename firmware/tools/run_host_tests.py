@@ -12,6 +12,7 @@ FW = os.path.dirname(HERE)
 
 TESTS = {
     "test_memmap": ["tests/host/test_memmap.c", "Platform/Src/platform_memmap.c"],
+    "test_fault_record": ["tests/host/test_fault_record.c", "Platform/Src/platform_fault_record.c"],
 }
 CFLAGS = ["-std=c11", "-O1", "-g", "-Wall", "-Wextra", "-Werror", "-Wconversion",
           "-Wno-sign-conversion", "-fsanitize=undefined,address", "-IPlatform/Inc"]

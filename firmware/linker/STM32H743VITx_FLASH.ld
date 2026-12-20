@@ -241,6 +241,9 @@ SECTIONS
   .ARM.attributes 0 : { *(.ARM.attributes) }
 }
 
+/* AAPCS: the initial stack pointer must be 8-byte aligned. */
+ASSERT(_estack % 8 == 0, "_estack must be 8-byte aligned")
+
 /* The MPU region base addresses must be aligned to the region size. */
 ASSERT(ORIGIN(RAM_D1_DMA) % LENGTH(RAM_D1_DMA) == 0, "RAM_D1_DMA must be aligned to its size (MPU)")
 ASSERT(ORIGIN(RAM_D2_DMA) % LENGTH(RAM_D2_DMA) == 0, "RAM_D2_DMA must be aligned to its size (MPU)")

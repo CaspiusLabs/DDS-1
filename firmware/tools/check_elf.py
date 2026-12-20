@@ -56,6 +56,7 @@ REQUIRED_SYMBOLS = [
     "Reset_Handler", "HardFault_Handler", "MemManage_Handler", "BusFault_Handler",
     "UsageFault_Handler", "NMI_Handler", "SysTick_Handler", "platform_init_ram_sections",
     "_estack", "_stack_guard", "_sheap", "_eheap", "main",
+    "platform_fault_record", "platform_fault_stack",
 ]
 
 failures = []
@@ -189,6 +190,19 @@ def main():
         fail("less than 8 KB of stack")
     if syms["_eheap"] - syms["_sheap"] < 0x4000:
         fail("heap smaller than 16 KB")
+
+    # Fault path: persistent record in .noinit, fault stack 8-byte aligned.
+    noinit = secs[".noinit"]
+    rec = syms["platform_fault_record"]
+    if not (noinit["addr"] <= rec < noinit["addr"] + noinit["size"]):
+        fail("platform_fault_record is not in .noinit (would be zeroed at boot)")
+    else:
+        ok(f"platform_fault_record in .noinit at 0x{rec:08x}")
+    fstack = syms["platform_fault_stack"]
+    if fstack % 8 or not inside(fstack, 1024, DTCM):
+        fail(f"platform_fault_stack 0x{fstack:08x} not 8-byte aligned in DTCM")
+    else:
+        ok(f"fault stack 0x{fstack:08x}-0x{fstack + 1024:08x}, 8-byte aligned")
 
     # Self-test probes present in each special section.
     for sec in [".axi_bss", ".dma_d1", ".dma_d2", ".d2_bss", ".dma_d3", ".itcm_text"]:

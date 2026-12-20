@@ -3,8 +3,9 @@
  *
  * LED behaviour on the WeAct board (blue LED, PE3):
  *   - after reset: if the previous run ended in a fault or panic, 10 fast
- *     blinks (the record is then cleared; read it with a debugger before
- *     resetting if you need the details);
+ *     blinks. The record is acknowledged after the blinks, so it is shown
+ *     once; it stays in platform_fault_record (and the copy returned by
+ *     platform_fault_previous()) for the debugger until then;
  *   - platform self-test failure: panic, i.e. 6 short blinks + pause
  *     (PLATFORM_FAULT_PANIC), repeated forever;
  *   - normal operation: 1 Hz heartbeat (500 ms on, 500 ms off);

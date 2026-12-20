@@ -54,8 +54,13 @@ Use a temporary debug build, not committed:
 - [ ] Trigger a fault (e.g. read from `0x60000000`, blocked by MPU region 0):
       the LED shows the MemManage code (2 short blinks, pause). With the
       debugger attached, execution stops at the breakpoint in
-      `platform_fault_entry()`; `s_record.mmfar` = `0x60000000`.
+      `platform_fault_entry()`; `platform_fault_record.mmfar` = `0x60000000`
+      and `platform_fault_record.pc` points at the faulting load.
 - [ ] Reset with NRST: the LED shows 10 fast blinks, then the heartbeat.
+- [ ] Reset with NRST again: no 10-blink burst (the record was acknowledged).
+- [ ] Trigger the fault again and reset twice *during* the 10-blink burst
+      (within 1 s): the burst is shown again after each reset, until one
+      completes.
 
 ## Results
 
