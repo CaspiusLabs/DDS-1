@@ -4,6 +4,11 @@
 
 *Concept render, not a photo of finished hardware.*
 
+DDS-1 is an open-source DIY synthesizer concept built from off-the-shelf modules.
+Inspired by the M-VAVE FM-1, it aims to provide FM-1 application compatibility
+with an STM32H743-based platform, expanded storage and a larger touchscreen.
+The project is at the early prototype-planning stage; renders and wiring notes
+are design references, not production-ready hardware documentation.
 DDS-1 is an open-source diy synthesizer, built from off-the-shelf modules.
 It is inspired by the M-VAVE FM-1 and aims to run software written for it.
 FM-1 clone with more memory, more processing power and a bigger touch screen.
@@ -49,7 +54,12 @@ API on an STM32H743, so FM-1 applications and the open engines from
 The pinout is in [docs/pinout.md](docs/pinout.md) and the wiring schematic in
 [docs/schematic](docs/schematic/README.md) ([SVG](docs/schematic/dds1-schematic.svg)).
 
-## Bill of materials (prototype)
+## Bill of materials (prototype draft)
+
+The BOM is preliminary and must be reconciled with the final front-panel
+switch/keycap design before parts are ordered. Pin assignments are also drafts:
+verify alternate functions, board-revision pin usage, power integrity and USB
+host current limits on the actual WeAct board before wiring or soldering.
 
 | Part | Qty |
 | --- | --- |
@@ -82,7 +92,7 @@ The pinout is in [docs/pinout.md](docs/pinout.md) and the wiring schematic in
 | `board/dds1` | DDS-1 implementation of the FM-1 API for the STM32H743 |
 | `firmware` | STM32CubeIDE project (added when the hardware arrives) |
 | `host/bench` | PC benchmark of the DX7 engine |
-| `docs` | pinout and design notes |
+| `docs` | pinout, wiring schematic and hardware references |
 
 Clone with submodules:
 
@@ -92,7 +102,7 @@ git clone --recurse-submodules https://github.com/CaspiusLabs/DDS-1.git
 
 ## Status
 
-Early planning, December 2026.
+Early planning, December 2026. No working DDS-1 hardware prototype has been validated yet.
 
 - [x] Research of the FM-1 hardware, SDK and community firmware
 - [x] MCU choice (STM32H743), specification and BOM
