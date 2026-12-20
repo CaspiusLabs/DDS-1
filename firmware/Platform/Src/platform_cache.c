@@ -108,56 +108,93 @@ static bool dcache_enabled(void)
     return (SCB->CCR & SCB_CCR_DC_Msk) != 0u;
 }
 
+/*
+ * Argument handling, the same for every function below:
+ *   len == 0                      no-op;
+ *   range wraps the address space panic (PLATFORM_PANIC_CACHE_ARGS);
+ *   range longer than INT32_MAX   panic (CMSIS takes an int32_t size);
+ *   invalidate, misaligned range  panic: invalidating a partial line would
+ *                                 silently discard unrelated CPU data;
+ * and the checks run whether or not the D-cache is enabled, so a wrong
+ * buffer fails in the same way in every build and configuration.
+ */
+static void line_range_or_panic(const void *addr, size_t len, uintptr_t *start, int32_t *size)
+{
+    uintptr_t a;
+    size_t n;
+
+    if (!platform_cache_line_range((uintptr_t)addr, len, &a, &n) || n > (size_t)INT32_MAX) {
+        platform_panic(PLATFORM_PANIC_CACHE_ARGS);
+    }
+    *start = a;
+    *size = (int32_t)n;
+}
+
+/* Clean (write back) every line overlapping the range. Rounding out to whole
+ * lines is safe: cleaning a neighbour's line only writes its data back. */
 void platform_cache_clean(const void *addr, size_t len)
 {
     uintptr_t start;
-    size_t size;
+    int32_t size;
 
-    if (!dcache_enabled() ||
-        !platform_cache_line_range((uintptr_t)addr, len, &start, &size)) {
+    if (len == 0u) {
         return;
     }
-    SCB_CleanDCache_by_Addr((volatile void *)start, (int32_t)size);
+    line_range_or_panic(addr, len, &start, &size);
+    if (dcache_enabled()) {
+        SCB_CleanDCache_by_Addr((volatile void *)start, size);
+    }
 }
 
 void platform_cache_invalidate(void *addr, size_t len)
 {
+    uintptr_t start;
+    int32_t size;
+
     if (len == 0u) {
         return;
     }
+    line_range_or_panic(addr, len, &start, &size);
     if (!platform_cache_range_is_aligned((uintptr_t)addr, len)) {
-        platform_panic(PLATFORM_PANIC_CACHE_ALIGN);
+        platform_panic(PLATFORM_PANIC_CACHE_ARGS);
     }
-    if (!dcache_enabled()) {
-        return;
+    if (dcache_enabled()) {
+        SCB_InvalidateDCache_by_Addr(addr, size);
     }
-    SCB_InvalidateDCache_by_Addr(addr, (int32_t)len);
 }
 
+/* Clean, then invalidate, every line overlapping the range. Safe on a
+ * misaligned range: neighbouring data is written back before the line is
+ * dropped. */
 void platform_cache_clean_invalidate(void *addr, size_t len)
 {
     uintptr_t start;
-    size_t size;
+    int32_t size;
 
-    if (!dcache_enabled() ||
-        !platform_cache_line_range((uintptr_t)addr, len, &start, &size)) {
+    if (len == 0u) {
         return;
     }
-    SCB_CleanInvalidateDCache_by_Addr((volatile void *)start, (int32_t)size);
+    line_range_or_panic(addr, len, &start, &size);
+    if (dcache_enabled()) {
+        SCB_CleanInvalidateDCache_by_Addr((volatile void *)start, size);
+    }
 }
 
 void platform_dma_prepare_tx(const void *buf, size_t len)
 {
-    if (platform_mem_is_dma_noncacheable((uintptr_t)buf, len)) {
-        __DSB(); /* complete the CPU's writes before the DMA starts */
+    if (len != 0u && platform_mem_is_dma_noncacheable((uintptr_t)buf, len)) {
+        /* Non-cacheable: the CPU's writes only need to have completed. */
+        __DSB();
         return;
     }
     platform_cache_clean(buf, len);
+    __DSB();
 }
 
 void platform_dma_prepare_rx(void *buf, size_t len)
 {
-    if (platform_mem_is_dma_noncacheable((uintptr_t)buf, len)) {
+    if (len != 0u && platform_mem_is_dma_noncacheable((uintptr_t)buf, len)) {
+        __DSB();
         return;
     }
     platform_cache_invalidate(buf, len);
@@ -165,7 +202,8 @@ void platform_dma_prepare_rx(void *buf, size_t len)
 
 void platform_dma_complete_rx(void *buf, size_t len)
 {
-    if (platform_mem_is_dma_noncacheable((uintptr_t)buf, len)) {
+    if (len != 0u && platform_mem_is_dma_noncacheable((uintptr_t)buf, len)) {
+        /* Order the read of the DMA completion flag before reads of the data. */
         __DSB();
         return;
     }

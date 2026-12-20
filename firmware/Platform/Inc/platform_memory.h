@@ -49,6 +49,14 @@
 #define DDS1_CACHE_ROUND_UP(n) \
     ((((n) + PLATFORM_CACHE_LINE_SIZE - 1u) / PLATFORM_CACHE_LINE_SIZE) * PLATFORM_CACHE_LINE_SIZE)
 
+/* Compile-time check for a DMA buffer in cacheable memory: its size must be
+ * a whole number of cache lines, e.g.
+ *   static DDS1_AXI_BSS uint8_t rx[DDS1_CACHE_ROUND_UP(500)];
+ *   DDS1_ASSERT_CACHE_LINE_MULTIPLE(rx);                                   */
+#define DDS1_ASSERT_CACHE_LINE_MULTIPLE(obj) \
+    _Static_assert(sizeof(obj) % PLATFORM_CACHE_LINE_SIZE == 0u, \
+                   #obj " size is not a multiple of the cache line size")
+
 /* Called once from Reset_Handler after .data/.bss initialisation. */
 void platform_init_ram_sections(void);
 

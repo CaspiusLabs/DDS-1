@@ -135,7 +135,7 @@ dfu-util -a 0 -s 0x08000000:leave -D build/debug/dds1_firmware.bin
 
 **Debugging.** Any SWD debugger that reads the ELF works. With a debugger
 attached, a fault or panic stops at a breakpoint inside
-`platform_fault_entry()`; the fault record is in `s_record`
+`platform_fault_entry()`; the fault record is in `platform_fault_record`
 (`platform_fault.c`) and the boot state in `platform_boot_info`.
 
 ## What the firmware does
@@ -144,7 +144,7 @@ After reset, on the blue on-board LED (PE3):
 
 | LED | Meaning |
 | --- | --- |
-| 10 fast blinks right after reset | The previous run ended in a fault or panic (record then cleared) |
+| 10 fast blinks right after reset | The previous run ended in a fault or panic. The record is cleared after this indication, so it is shown once; if the board resets before the indication finishes, it is shown again |
 | 1 Hz heartbeat (500 ms on / 500 ms off) | Running normally; platform self-test passed |
 | On while K1 is held | K1 key (PC13) read correctly |
 | N short blinks, long pause, repeating | Fault: 1 HardFault, 2 MemManage, 3 BusFault, 4 UsageFault, 5 NMI (e.g. HSE failure), 6 panic (clock setup failed, self-test failed, assert) |
@@ -194,12 +194,21 @@ Boot sequence:
    clocks), `.data` copy, `.bss` zero, `platform_init_ram_sections()`
    (ITCM code copy, zeroing of the AXI/SRAM1-4 sections), constructors,
    `main()`.
-2. `platform_init()`: read and clear the reset cause, enable separate fault
-   handlers and divide-by-zero trap, MPU, I-cache and D-cache, `HAL_Init()`
+2. `platform_init()`: read and clear the reset cause, capture a fault record
+   left by the previous run, enable separate fault handlers and
+   divide-by-zero trap, MPU, I-cache and D-cache, `HAL_Init()`
    (SysTick 1 kHz), clock tree, HSE clock security system, DWT cycle counter,
    boot info.
 3. `bsp_init()`: LED pin (off) and K1 input.
 4. `app_main()`: self-test, then the heartbeat loop.
+
+Fault path: the naked fault handlers pick the exception frame from MSP or
+PSP, switch to a dedicated 1 KB fault stack (`platform_fault_stack`) and call
+`platform_fault_entry()`. It disables interrupts and the MPU, records the
+frame (only if the hardware stacked it: no `MSTKERR`/`STKERR`, and it lies in
+RAM) and the fault status registers, seals the record with a checksum and
+writes the magic last. Because the fault code never runs on the main stack,
+it works after a stack overflow and cannot overwrite the frame it records.
 
 Future synthesis-engine integration goes into `App/` (engine code itself in
 its own directory, e.g. `firmware/Engine/` or the existing `board/dds1` FM-1
@@ -273,7 +282,17 @@ Rules:
      completion, before the CPU reads the data.
    `platform_cache_invalidate()` panics on a non-aligned range, because
    invalidating a partially used cache line would discard unrelated data.
-4. Do not share a cache line between a DMA buffer and CPU-only data.
+   `DDS1_ASSERT_CACHE_LINE_MULTIPLE(buf)` checks the size at compile time.
+4. Do not share a cache line between a DMA buffer and CPU-only data. An RX
+   buffer belongs to the DMA from `platform_dma_prepare_rx()` until
+   `platform_dma_complete_rx()`; CPU writes to a cacheable RX buffer before
+   `prepare_rx()` are discarded.
+5. Invalid arguments are handled the same way by every helper: zero length
+   is a no-op; a range that wraps the address space or exceeds `INT32_MAX`,
+   or a misaligned range passed to an invalidating helper, panics
+   (`PLATFORM_PANIC_CACHE_ARGS`). The checks also run with the D-cache off.
+   Clean and clean+invalidate round out to whole lines, which never loses
+   data. For non-cacheable buffers the helpers only issue a `DSB`.
 
 Where future buffers go:
 
@@ -352,7 +371,7 @@ divider in the audio PR; PLL1 is not changed for it.
 | `check_elf` | Vector table at `0x08000000`, initial SP = top of DTCM, Thumb reset handler; every section inside its intended memory; DMA sections in their non-cacheable windows and 32-byte aligned; stack guard alignment and minimum stack; only flash content in the image |
 | `check_pins` | GPIO ports/pins appear only in `bsp_pins.h`; only confirmed on-board pins (LED PE3, K1 PC13) are used; no provisional display/touch pin and no other DDS-1 pinout pin is touched; no pin assigned twice, in `bsp_pins.h` or in `docs/pinout.md` |
 | `check_config` | Clock tree recomputed against VOS1 limits and the flash wait-state table; HAL calls match the plan; HSE = 25 MHz everywhere; startup order and that the startup file differs from ST's template only by the DDS-1 call; required defines and CPU flags |
-| `host_unit_tests` | `tests/host/test_memmap.c`: memory classification, DMA reachability table, non-cacheable windows, cache-line range arithmetic (built with the host compiler and sanitizers) |
+| `host_unit_tests` | `tests/host/test_memmap.c`: memory classification, DMA reachability table, non-cacheable windows, cache-line range arithmetic. `tests/host/test_fault_record.c`: fault record sealing, checksum, capture at boot, report-once after acknowledge, corruption detection. Built with the host compiler and sanitizers |
 
 `tools/check_scope.py --base origin/main` (run by the clean build test)
 fails if a branch touches hardware documentation, the schematic, the DX7
@@ -383,7 +402,10 @@ host benchmark, `board/` or the third-party submodules.
   silently (no LED code).
 - After a fault the firmware halts with an LED code; it does not reset or use
   a watchdog yet.
-- The fault record in `.noinit` survives a reset but not a power cycle.
+- The fault record in `.noinit` survives a reset but not a power cycle. It
+  is checksummed, and stays valid until the application acknowledges it
+  (`platform_fault_clear()`); the protocol is unit-tested on the host, but
+  survival across a real reset is only verifiable on hardware.
 - RAM ECC errors (RAMECC) are not monitored.
 - Flash programming delay (`FLASH_ACR.WRHIGHFREQ`) is left at its reset
   value; it only matters once the firmware writes to flash.
