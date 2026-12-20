@@ -4,9 +4,9 @@
 
 *Concept render, not a photo of finished hardware.*
 
-DDS-1 is an open-source, low-cost diy synthesizer built from off-the-shelf modules.
-It is inspired by the M-VAVE FM-1 and aims to run software written for it,
-with more memory, more processing power and a bigger touch screen.
+DDS-1 is an open-source, low-cost, dirt-cheap, diy synthesizer, built from off-the-shelf modules.
+It is inspired by the M-VAVE FM-1 and aims to run software written for it.
+FM-1 clone with more memory, more processing power and a bigger touch screen.
 
 DDS-1 is a platform for many synthesis engines, not only FM. It starts with
 the DX7-style FM engine from the official
