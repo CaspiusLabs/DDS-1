@@ -89,7 +89,7 @@ host current limits on the actual WeAct board before wiring or soldering.
 | `board/dds1` | DDS-1 implementation of the FM-1 API for the STM32H743 |
 | `firmware` | STM32CubeIDE project (added when the hardware arrives) |
 | `host/bench` | PC benchmark of the DX7 engine |
-| `docs` | pinout and design notes |
+| `docs` | pinout, wiring schematic and hardware references |
 
 Clone with submodules:
 
