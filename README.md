@@ -106,7 +106,7 @@ WeAct board before wiring or soldering.
 | --- | --- |
 | `third_party/fm1_open` | Official FM-1 open firmware and SDK headers (Git submodule) |
 | `board/dds1` | Planned DDS-1 implementation of the FM-1 platform API for STM32H743 |
-| `firmware` | Planned STM32CubeIDE firmware project |
+| `firmware` | STM32H743 firmware foundation (CMake): startup, clocks, MPU/cache policy, BSP; see [firmware/README.md](firmware/README.md) |
 | `host/bench` | PC benchmark of the DX7 engine |
 | `docs` | Pinout, wiring schematic and hardware references |
 
@@ -125,6 +125,7 @@ prototype has been validated yet.
 - [x] MCU choice (STM32H743), preliminary hardware specification and BOM
 - [x] Draft pinout and block-level wiring schematic
 - [x] DX7 engine builds on a PC and for Cortex-M7; first benchmark in `host/bench`
+- [x] STM32H743 firmware foundation builds and passes static checks (not yet run on hardware)
 - [ ] Verify the selected display module pinout, logic levels and power requirements
 - [ ] Breadboard prototype: audio, DX7 voice count on the H743, display, touch, controls, MIDI and USB
 - [ ] Implement the FM-1 platform API in `board/dds1`

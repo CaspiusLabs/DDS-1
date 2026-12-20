@@ -1,0 +1,46 @@
+name: firmware
+
+on:
+  push:
+    paths:
+      - "firmware/**"
+      - "docs/pinout.md"
+      - ".github/workflows/firmware.yml"
+  pull_request:
+    paths:
+      - "firmware/**"
+      - "docs/pinout.md"
+      - ".github/workflows/firmware.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch STM32 driver submodules
+        run: git submodule update --init firmware/Drivers
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi binutils-arm-none-eabi ninja-build
+
+      - name: Clean build test (Debug and Release, all checks)
+        run: firmware/tools/clean_build_test.sh
+
+      - name: Upload firmware images
+        uses: actions/upload-artifact@v4
+        with:
+          name: dds1-firmware
+          path: |
+            firmware/build/*/dds1_firmware.elf
+            firmware/build/*/dds1_firmware.hex
+            firmware/build/*/dds1_firmware.bin
+            firmware/build/*/dds1_firmware.map
