@@ -47,10 +47,10 @@ def arrow(x0, y0, x1, y1, color="#33506e", label=None, width=1.6):
 
 # Groups: (title, subtitle, [(signal, pin)], box width)
 LEFT = [
-    ("Display 4\" ST7796S 320x480", "SPI2 + DMA, 5 V module", [
+    ("Display 4\" ST7796 320x480", "SPI2 + DMA, 5 V module, provisional", [
         ("SCK", "PB13"), ("MOSI", "PC1"), ("CS", "PB12"), ("DC", "PD8"),
         ("RESET", "PD9"), ("BL", "PD10")]),
-    ("Capacitive touch", "I2C1, 4.7 k pull-ups to 3.3 V\nRESET shared with display (PD9)", [
+    ("Capacitive touch", "I2C1, 4.7 k pull-ups to 3.3 V on WeAct board\nRESET: separate GPIO, unassigned", [
         ("SCL", "PB8"), ("SDA", "PB9"), ("INT", "PA10")]),
     ("PCM5102A DAC", "SAI1 block A, no MCLK\nSCK, FMT, FLT, DEMP = GND\nXSMT = 3.3 V", [
         ("LRCK", "PE4"), ("BCK", "PE5"), ("DIN", "PE6")]),
@@ -146,7 +146,7 @@ arrow(LBX, midi[3] + 35, 290, midi[3] + 35, label="DIN")
 
 # Display/touch note to the left
 disp = lrows[0]
-box(40, disp[3], 250, 88, "Module power", "Display: 5 V (on-module 3.3 V reg.)\nTouch, PCM5102A, MIDI: per module\nAll logic levels 3.3 V")
+box(40, disp[3], 250, 88, "Module power", "Display: 5 V (seller spec), logic unverified\nTouch, PCM5102A, MIDI: per module\nMCU logic 3.3 V")
 
 # Far right: pads / leds / usb-a
 mat = rrows[1]
