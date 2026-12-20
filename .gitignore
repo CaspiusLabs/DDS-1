@@ -2,3 +2,4 @@ host/bench/dx7_bench
 host/bench/build-m7/
 build/
 *.o
+firmware/build/
