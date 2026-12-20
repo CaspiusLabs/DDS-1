@@ -1,5 +1,9 @@
 # Dirty Digital Synth (DDS-1)
 
+![DDS-1 front and back panel](docs/images/dds1-render.png)
+
+*Concept render, not a photo of finished hardware.*
+
 DDS-1 is an open-source, low-cost diy synthesizer built from off-the-shelf modules.
 It is inspired by the M-VAVE FM-1 and aims to run software written for it,
 with more memory, more processing power and a bigger touch screen.
