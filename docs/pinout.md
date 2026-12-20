@@ -1,9 +1,16 @@
 # DDS-1 prototype pinout (WeAct STM32H743VIT6)
 
-Draft. Check every pin in STM32CubeMX (alternate functions, ADC channels)
-before soldering. Pins used by the WeAct board come from its
-[V12 schematic and HAL examples](https://github.com/WeActStudio/MiniSTM32H7xx).
-The camera connector (DCMI) is not used, so its pins are free. PA5 and PA7 are proposed as free GPIOs for the 74HC595 chain; verify their availability on the exact board revision before soldering.
+Draft for the WeAct STM32H7xx Core Board, checked against the manufacturer's
+V1.2 schematic (dated 2023-07-18). See
+[manufacturer hardware documentation](https://github.com/WeActStudio/MiniSTM32H7xx/tree/master/Hardware)
+and the [V1.2 schematic PDF](https://github.com/WeActStudio/MiniSTM32H7xx/blob/master/Hardware/STM32H7xx%20SchDoc%20V12.pdf).
+The camera connector (8-bit DCMI/DVP) is not used in DDS-1. Several DCMI
+signals are therefore available as GPIO or other alternate functions, but
+must not be used simultaneously with a camera. In particular PA4, PA6 and
+PA7 are DCMI signals; DDS-1 assigns them to 74HC595 LATCH, MASTER ADC and
+74HC595 DATA respectively. PA5 is not assigned to an on-board peripheral
+in the V1.2 schematic. Confirm the exact board revision and final alternate
+functions in STM32CubeMX before soldering.
 
 **Used by the board, do not touch:** QSPI (PB2, PB6, PD11-PD13, PE2),
 SPI1 flash (PB3, PB4, PD7, CS PD6), microSD (PC8-PC12, PD2, card detect PD4),
@@ -47,7 +54,13 @@ LED PE3, button PC13, crystals (PH0, PH1, PC14, PC15).
 | | RCLK (latch) | PA4 | GPIO | |
 | ADC | MASTER pot | PA6 | channel to confirm in CubeMX |
 
-The 74HC595 chain is intentionally bit-banged on PA5/PA7/PA4. Do not route it through SPI1: PB3 and PD7 are used by the on-board SPI1 flash. Confirm GPIO availability and timing in STM32CubeMX before soldering.
+The two 74HC595 devices are bit-banged on PA5 (SCK), PA7 (SER/DATA) and
+PA4 (RCLK/LATCH). PA7 and PA4 are also DCMI camera signals on the WeAct
+V1.2 board; this assignment is valid only while the camera connector is
+unused. PA5 is not used by the board's on-board peripherals in the V1.2
+schematic. Do not route this chain through SPI1: PB3, PB4, PD6 and PD7
+connect to the on-board SPI Flash. Verify the final GPIO/alternate-function
+configuration in STM32CubeMX.
 
 Power: DC IN 9-12 V through the SS34 diode and the POWER switch to a 5 V
 step-down converter, which feeds the WeAct board's 5 V pin, the display and
