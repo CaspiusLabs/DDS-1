@@ -60,7 +60,9 @@ ST7796 LCD controller and an FT6336U capacitive-touch controller. The module
 specification indicates 5 V supply. Its exact connector pinout, logic voltage
 levels and reset/backlight electrical requirements must be verified against
 the purchased module before wiring. The proposed MCU pin assignments remain
-drafts pending STM32CubeMX and electrical validation.
+drafts pending STM32CubeMX and electrical validation. The module, its open
+questions and the planned display/touch firmware architecture are described
+in [docs/hardware/display-touch-module.md](docs/hardware/display-touch-module.md).
 
 The proposed pinout is in [docs/pinout.md](docs/pinout.md), the wiring
 schematic is documented in [docs/schematic](docs/schematic/README.md)
