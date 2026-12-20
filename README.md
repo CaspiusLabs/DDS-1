@@ -87,6 +87,7 @@ Early planning, December 2026.
 - [ ] FM-1 API implementation in `board/dds1`
 - [ ] Ports of open community firmware (Felucca, Lunar Modulator, XoX)
 - [ ] More synthesis engines
+- [ ] Closed-firmware FM engine without GPL code (see [docs/licensing.md](docs/licensing.md))
 - [ ] PCB and enclosure
 
 ## License
@@ -97,5 +98,14 @@ Third-party code keeps its own license. `third_party/fm1_open` is a separate
 project: its application code is GPLv3 with the FM1 SDK linking exception,
 and its components are listed in its `THIRD_PARTY.md`. A firmware build that
 includes GPLv3 code from `fm1_open` must be distributed under GPLv3 as a
-whole. DDS-1 code that should stay MIT-only must not copy or depend on that
-GPLv3 code.
+whole.
+
+DDS-1 therefore plans two firmware builds:
+
+- **Open firmware (GPLv3):** FM-1 compatible, may use `fm1_open`, Felucca and other GPL code.
+- **Closed firmware (commercial):** no GPL code at all, including `fm1_open`,
+  Felucca and Emerald-YM GPL code. Its FM engine is written from scratch or
+  based on MIT/Apache code such as the original msfa.
+
+Which files are GPL today, and what must be replaced before a commercial
+release, is listed in [docs/licensing.md](docs/licensing.md).
