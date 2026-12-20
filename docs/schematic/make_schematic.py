@@ -146,7 +146,7 @@ arrow(LBX, midi[3] + 35, 290, midi[3] + 35, label="DIN")
 
 # Display/touch note to the left
 disp = lrows[0]
-box(40, disp[3], 250, 88, "Module power", "Display: 5 V (seller spec)\nDisplay/touch logic levels: unverified\nMCU logic 3.3 V")
+box(40, disp[3], 250, 88, "Module power", "Display: 5 V (seller spec), logic unverified\nTouch, PCM5102A, MIDI: per module\nMCU logic 3.3 V")
 
 # Far right: pads / leds / usb-a
 mat = rrows[1]
