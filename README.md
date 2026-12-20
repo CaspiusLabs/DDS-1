@@ -42,24 +42,22 @@ The pinout is in [docs/pinout.md](docs/pinout.md).
 
 ## Bill of materials (prototype)
 
-Prices are approximate, from AliExpress, without shipping unless noted.
-
-| Part | Qty | Price |
-| --- | --- | --- |
-| WeAct STM32H743VIT6 core board | 1 | 112.02 PLN (ordered) |
-| 4" 320x480 ST7796 SPI display with capacitive touch | 1 | 117.56 PLN (ordered) |
-| PCM5102A DAC module | 1 | about 3 USD |
-| EC11 rotary encoder with push switch | 7 | about 0.5 USD each |
-| MIDI IN/OUT/THRU adapter board | 1 | 5.73 USD |
-| 74HC595 shift register (LEDs) | 6 | about 0.2 USD each |
-| 1N4148 diodes (key matrix) | 50 | about 1 USD |
-| 10 kOhm potentiometer (master) | 1 | about 0.3 USD |
-| 18650 cell | 1 | about 4 USD |
-| Mechanical key switches (Outemu) and keycaps | 27 | on hand |
-| PB86 push buttons with LED | 14 | on hand |
-| 3.5 mm jacks (PJ392) | 2 | on hand |
-| 18650 charger and 5 V boost converter | 1 | on hand |
-| ST-Link V2 programmer | 1 | on hand |
+| Part | Qty |
+| --- | --- |
+| WeAct STM32H743VIT6 core board | 1 |
+| 4" 320x480 ST7796 SPI display with capacitive touch | 1 |
+| PCM5102A DAC module | 1 |
+| EC11 rotary encoder with push switch | 7 |
+| MIDI IN/OUT/THRU adapter board | 1 |
+| 74HC595 shift register (LEDs) | 6 |
+| 1N4148 diodes (key matrix) | 50 |
+| 10 kOhm potentiometer (master) | 1 |
+| 18650 cell | 1 |
+| Mechanical key switches (Outemu) and keycaps | 27 |
+| PB86 push buttons with LED | 14 |
+| 3.5 mm jacks (PJ392) | 2 |
+| 18650 charger and 5 V boost converter | 1 |
+| ST-Link V2 programmer | 1 |
 
 ## Repository layout
 
